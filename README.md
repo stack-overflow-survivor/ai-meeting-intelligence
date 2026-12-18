@@ -12,124 +12,40 @@ short_description: AI meeting transcription action items and summaries
 python_version: "3.10"
 ---
 
-# 🧠 AI Meeting Intelligence Agent
+# AI Meeting Intelligence Agent
 
-Transform any meeting transcript into structured action items, decisions, summaries, and ready-to-send follow-up emails — powered by GPT-4o-mini.
+Gradio and n8n agent turning meeting transcripts into action items decisions summaries and follow up emails.
 
-> 🔗 **[n8n Workflow](https://aravind5.app.n8n.cloud/workflow/Cx9MxtPVrrYPUTYC)**
+**Status:** Working prototype | **Stack:** Python, Gradio, n8n | **Run:** `python app.py`
 
----
+[What It Does](#what-it-does) · [Quickstart](#quickstart) · [Project Structure](#project-structure)
 
-## How It Works
+## What It Does
 
-The n8n workflow automatically processes Zoom recordings and routes outputs to Asana and Gmail:
+* **Extraction:** Sends a meeting transcript to GPT 4o mini and returns structured JSON with action items, decisions, a summary, and meeting sentiment.
+* **Action items:** Captures a task, an owner, a due date, and a priority for each extracted item.
+* **Follow up email:** Drafts a subject line and email body that are ready to review and send.
+* **Workflow routing:** Describes an n8n workflow that takes Zoom recording events, fetches the transcript, creates Asana tasks per action item, and sends a summary email through Gmail.
 
-```mermaid
-flowchart LR
-    A["🎬 Zoom Webhook\n(recording.completed)"] --> B["📥 Download Transcript\n(HTTP → Zoom API)"]
-    B --> C["⚙️ Prepare Transcript\n(Set Node)"]
-    C --> D["🤖 GPT-4o-mini Agent\n(OpenAI)"]
-    D --> E["📊 Extract Structured Data\n(Output Parser)"]
-    E --> F["✂️ Split Action Items\n(SplitInBatches)"]
-    F --> G["✅ Create Asana Task\n(per action item)"]
-    E --> H["📧 Send Summary Email\n(Gmail → all attendees)"]
-```
+The Gradio app includes a demo tab that works without an API key. Live analysis needs an OpenAI API key entered in the app or set in the environment, and the n8n path needs its own Zoom, Asana, Gmail, and OpenAI credentials configured in n8n.
 
-### Processing Pipeline
-
-| Stage | Node | Output |
-|---|---|---|
-| Webhook trigger | Zoom Webhook | Raw recording event |
-| Transcript fetch | HTTP Request → Zoom API | VTT/plain transcript |
-| Prompt preparation | Set | Formatted prompt string |
-| AI extraction | OpenAI GPT-4o-mini | JSON with action items, decisions, summary |
-| Task creation | Asana (loop per item) | Individual Asana tasks with owners & due dates |
-| Email dispatch | Gmail | Formatted summary email to all attendees |
-
----
-
-## Action Item Extraction Schema
-
-The AI returns a structured JSON object:
-
-```json
-{
-  "action_items": [
-    {
-      "task": "Description of the task",
-      "owner": "Person responsible",
-      "due_date": "YYYY-MM-DD",
-      "priority": "high | medium | low"
-    }
-  ],
-  "decisions": ["List of decisions made during the meeting"],
-  "summary": "2-3 paragraph plain-English summary",
-  "email_subject": "Re: [Meeting Title] — Action Items & Summary",
-  "email_body": "Full email body ready to send",
-  "meeting_sentiment": "productive | neutral | tense"
-}
-```
-
----
-
-## Setup
-
-### 1. Add your OpenAI API Key
-
-In the **Analyze Meeting** tab, paste your OpenAI API key in the password field. The key is never stored or logged.
-
-For the n8n workflow, add your key as an n8n credential:
-- Credential type: **OpenAI API**
-- Name: `OpenAI account`
-
-### 2. Required n8n Credentials
-
-| Credential | Type | Used For |
-|---|---|---|
-| Zoom credentials | OAuth2 | Downloading transcripts from recordings |
-| Asana credentials | OAuth2 | Creating tasks from action items |
-| Gmail credential | OAuth2 | Sending summary emails to attendees |
-| OpenAI API key | API Key | GPT-4o-mini inference |
-
-### 3. n8n Placeholders to Configure
-
-- **Zoom App Client ID / Secret** — from your Zoom Marketplace app
-- **Asana Workspace ID** — found in your Asana URL (`app.asana.com/0/<WORKSPACE_ID>/`)
-- **Asana Project ID** — the destination project for meeting tasks
-- **Gmail sender address** — the authenticated Gmail account
-- **Meeting series config** — map Zoom meeting IDs to attendee email lists
-- **Webhook URL** — paste the n8n webhook URL into your Zoom app's Event Subscriptions
-
----
-
-## Local Development
+## Quickstart
 
 ```bash
-# Clone and install
-git clone https://huggingface.co/spaces/Darkweb007/ai-meeting-intelligence
-cd ai-meeting-intelligence
 pip install -r requirements.txt
-
-# Set your API key (optional — demo tab works without it)
-export OPENAI_API_KEY="sk-..."
-
-# Run
 python app.py
-# Open http://localhost:7860
 ```
 
----
+Open the local address printed at startup. Paste a transcript in the analysis tab, or use the demo tab to see sample output first.
 
-## Features
+## Project Structure
 
-- **Live Demo tab** — 4 pre-computed scenarios, no API key required
-- **Analyze Meeting tab** — paste any transcript, get instant structured output
-- **How It Works tab** — full n8n workflow documentation
-- GPT-4o-mini for fast, cost-effective extraction (~$0.001 per meeting)
-- Dark-mode friendly UI built with Gradio 5 + Soft theme
+```text
+app.py            Gradio interface and meeting analysis logic
+requirements.txt  Python dependencies
+README.md         Setup and workflow notes
+```
 
----
+Built by Aravind Kumar. More systems at github.com/stack-overflow-survivor
 
-## License
-
-MIT — free to use, modify, and deploy.
+Part of a public AI engineering portfolio covering serving, agents, retrieval, and evaluation.
