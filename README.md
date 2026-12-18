@@ -1,17 +1,3 @@
----
-title: AI Meeting Intelligence Agent
-emoji: 🧠
-colorFrom: purple
-colorTo: indigo
-sdk: gradio
-sdk_version: 5.9.1
-app_file: app.py
-pinned: false
-license: mit
-short_description: AI meeting transcription action items and summaries
-python_version: "3.10"
----
-
 # AI Meeting Intelligence Agent
 
 Gradio and n8n agent turning meeting transcripts into action items decisions summaries and follow up emails.
